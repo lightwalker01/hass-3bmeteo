@@ -5,7 +5,7 @@ from homeassistant.components.weather import DATA_COMPONENT
 
 from .conftest import api, date, make_day
 
-ENTITY = "weather.prova"
+ENTITY = "weather.test"
 
 
 async def forecast(hass, kind):

@@ -113,7 +113,7 @@ def setup_entry(hass, fake_api):
             data={
                 "location_id": 1,
                 "sector_id": 2,
-                "location_name": "Prova",
+                "location_name": "Test",
                 "timezone": timezone,
             },
         )

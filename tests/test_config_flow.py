@@ -19,7 +19,7 @@ async def test_manual_entry(hass, fake_api, error, message) -> None:
     flows = hass.config_entries.flow
     flow_id = (await flows.async_init("3bmeteo", context={"source": "user"}))["flow_id"]
     await flows.async_configure(flow_id, {"next_step_id": "manual"})
-    data = {"location_id": 1, "location_name": "Prova", "timezone": TZ}
+    data = {"location_id": 1, "location_name": "Test", "timezone": TZ}
     result = await flows.async_configure(flow_id, data)
     assert result["errors"] == {"base": message}
 
