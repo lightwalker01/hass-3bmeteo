@@ -25,7 +25,7 @@ async def test_normal_use(hass, setup_entry) -> None:
     state = hass.states.get(ENTITY)
     assert state.state == "partlycloudy"
     assert state.attributes["temperature"] == 22  # 12:00
-    assert state.attributes["wind_speed"] == 12
+    assert state.attributes["wind_speed"] == 22.22  # 12 kn
     assert [d["temperature"] for d in await forecast(hass, "daily")] == [9, 9]
     assert len(await forecast(hass, "hourly")) == 12 + 24
     assert await hass.config_entries.async_unload(entry.entry_id)
@@ -66,6 +66,27 @@ async def test_no_wind(hass, fake_api, setup_entry, speed) -> None:
     fake_api.set_hours(vento={"intensita": speed, "direzione": "N"})
     await setup_entry()
     assert hass.states.get(ENTITY).attributes["wind_speed"] == 0
+
+
+@pytest.mark.parametrize(
+    ("speed", "gust", "shown_speed", "shown_gust"),
+    [("1.1", 2.4, 2, 4), ("0.7", 1.9, 1, 4), ("1.8", 3.7, 3, 7), ("2.1", 3.9, 4, 7)],
+)
+async def test_wind_is_in_knots(
+    hass, fake_api, setup_entry, speed, gust, shown_speed, shown_gust
+) -> None:
+    """Real API values, with the km/h shown by the 3BMeteo app for the same hour."""
+    wind = {"direzione": "SSE", "intensita": speed}
+    fake_api.set_hours(vento=wind, raffica=gust)
+    fake_api.days[0]["tempo_medio"]["vento"] = wind
+    await setup_entry()
+
+    attributes = hass.states.get(ENTITY).attributes
+    assert attributes["wind_speed_unit"] == "km/h"
+    assert round(attributes["wind_speed"]) == shown_speed
+    assert round(attributes["wind_gust_speed"]) == shown_gust
+    for kind in ("daily", "hourly"):
+        assert round((await forecast(hass, kind))[0]["wind_speed"]) == shown_speed
 
 
 async def test_forecast_pushed_to_open_dashboards(hass, fake_api, setup_entry) -> None:
